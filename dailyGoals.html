@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Daily Goals</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.16);
+      --danger: #ef4444;
+      --border: #334155;
+      --fire: #f59e0b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 88px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app { width: 100%; max-width: 540px; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    h1 { font-size: 1.4rem; margin: 0; letter-spacing: -0.02em; }
+    .subtitle { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--card);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 9px;
+    }
+    .tab-btn.active { background: #334155; color: var(--text); }
+
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .dot.ok { background: var(--accent); }
+    .dot.busy { background: var(--fire); }
+    .dot.err { background: var(--danger); }
+
+    .sync-text { flex: 1; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+    button:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--accent); color: #052e16; }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .btn-ghost { background: transparent; color: var(--muted); padding: 6px 8px; }
+    .btn-danger { background: transparent; color: var(--danger); padding: 6px 8px; }
+
+    .date-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .date-label { font-weight: 600; font-size: 0.95rem; }
+
+    .goals-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .goal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .goal-card.done {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, var(--accent-soft), var(--card));
+    }
+
+    .check-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      background: transparent;
+      color: #052e16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+      margin-top: 2px;
+    }
+    .goal-card.done .check-btn { border-color: var(--accent); background: var(--accent); }
+
+    .goal-body { flex: 1; min-width: 0; }
+    .goal-title { font-size: 1rem; font-weight: 600; cursor: pointer; }
+    .goal-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
+    .streak { color: var(--fire); font-weight: 600; }
+
+    .goal-note {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 7px 10px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .panel {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .panel h2 { font-size: 0.95rem; margin: 0 0 10px; }
+
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input[type="text"], input[type="password"] {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.92rem;
+    }
+
+    .check-label { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+
+    .history-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .history-date { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .history-entry { font-size: 0.9rem; margin: 4px 0; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .modal h3 { margin: 0 0 8px; }
+    .modal p { margin: 0 0 12px; font-size: 0.85rem; color: var(--muted); }
+    .modal textarea {
+      width: 100%;
+      min-height: 84px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 10px;
+      font: inherit;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Daily Goals</h1>
+        <div class="subtitle" id="summaryText">0 / 0 completed</div>
+      </div>
+      <button type="button" class="btn-secondary" id="settingsOpenBtn">Sync Setup</button>
+    </header>
+
+    <div class="sync-bar">
+      <div class="dot" id="syncDot"></div>
+      <div class="sync-text" id="syncText">Local only (Worker URL not set)</div>
+      <button type="button" class="btn-secondary" id="syncNowBtn">Sync</button>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabToday">Today</button>
+      <button type="button" class="tab-btn" id="tabHistory">History &amp; Notes</button>
+    </div>
+
+    <div id="todayView">
+      <div class="date-nav">
+        <button type="button" class="btn-secondary" id="prevDayBtn">&larr;</button>
+        <div class="date-label" id="dateLabel"></div>
+        <button type="button" class="btn-secondary" id="nextDayBtn">&rarr;</button>
+      </div>
+
+      <div class="goals-list" id="goalsList"></div>
+
+      <div class="panel">
+        <h2>Add Daily Goal</h2>
+        <div class="row">
+          <input type="text" id="newGoalInput" placeholder="e.g., Stretch 10 min" />
+          <button type="button" class="btn-primary" id="addGoalBtn">Add</button>
+        </div>
+        <label class="check-label">
+          <input type="checkbox" id="newGoalPrompt" />
+          Prompt me for a note when completed
+        </label>
+      </div>
+
+      <div class="panel" id="archivedPanel" style="display:none;">
+        <h2>Archived Goals (History Preserved)</h2>
+        <div id="archivedList"></div>
+      </div>
+    </div>
+
+    <div id="historyView" style="display:none;"></div>
+  </div>
+
+  <!-- Note Modal -->
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal">
+      <h3 id="noteModalTitle">Log Details</h3>
+      <p>What did you finish today?</p>
+      <textarea id="noteInput" placeholder="e.g., Replaced outdoor faucet washer, organized pantry..."></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelNoteBtn">Cancel</button>
+        <button type="button" class="btn-primary" id="saveNoteBtn">Save &amp; Complete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Worker Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>Cloudflare Worker Sync</h3>
+      <p>Saved only in this browser. No tokens or secrets are stored in GitHub.</p>
+      <div class="row">
+        <input type="text" id="workerUrlInput" placeholder="https://goals-worker.your-sub.workers.dev" />
+      </div>
+      <div class="row">
+        <input type="password" id="passcodeInput" placeholder="X-Passcode secret" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="closeSettingsBtn">Close</button>
+        <button type="button" class="btn-primary" id="saveSettingsBtn">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "daily_goals_state_v2";
+      const CONFIG_KEY = "daily_goals_worker_cfg_v1";
+
+      const DEFAULT_STATE = {
+        goals: [
+          { id: "pushups", title: "100 pushups", askNote: false, archived: false },
+          { id: "floss", title: "Flossing", askNote: false, archived: false },
+          { id: "no-drinks", title: "No drinks", askNote: false, archived: false },
+          { id: "household", title: "Household improvement", askNote: true, archived: false }
+        ],
+        logs: {}
+      };
+
+      function loadConfig() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(CONFIG_KEY) || "null");
+          return {
+            url: typeof parsed?.url === "string" ? parsed.url : "",
+            passcode: typeof parsed?.passcode === "string" ? parsed.passcode : ""
+          };
+        } catch {
+          return { url: "", passcode: "" };
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (raw && Array.isArray(raw.goals) && raw.logs && typeof raw.logs === "object") {
+            return raw;
+          }
+        } catch {}
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      let config = loadConfig();
+      let state = loadState();
+      let selectedDate = toDateKey(new Date());
+      let activeTab = "today";
+      let pendingGoalId = null;
+      let pushTimer = null;
+
+      function toDateKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
+
+      function setSyncStatus(mode, text) {
+        const dot = document.getElementById("syncDot");
+        const label = document.getElementById("syncText");
+        if (dot) dot.className = "dot " + mode;
+        if (label) label.textContent = text;
+      }
+
+      function persistLocalAndQueueSync() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (!config.url || !config.passcode) return;
+        clearTimeout(pushTimer);
+        setSyncStatus("busy", "Saving to Worker...");
+        pushTimer = setTimeout(pushToWorker, 400);
+      }
+
+      async function pullFromWorker() {
+        if (!config.url || !config.passcode) {
+          setSyncStatus("", "Local only (set Worker URL)");
+          return;
+        }
+        setSyncStatus("busy", "Syncing...");
+        try {
+          const res = await fetch(config.url.replace(/\/+$/, ""), {
+            method: "GET",
+            headers: { "X-Passcode": config.passcode }
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const remote = await res.json();
+          if (remote && Array.isArray(remote.goals) && remote.logs) {
+            state = remote;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            render();
+            setSyncStatus("ok", "Synced with Cloudflare");
+          } else {
+            await pushToWorker();
+          }
+        } catch (err) {
+          setSyncStatus("err", "Sync failed: " + err.message);
+        }
+      }
+
+      async function pushToWorker() {
+        if (!config.url || !config.passcode) return;
+        try {
+          const res = await fetch(config.url.replace(/\/+$/, ""), {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Passcode": config.passcode
+            },
+            body: JSON.stringify(state)
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          setSyncStatus("ok", "Synced with Cloudflare");
+        } catch (err) {
+          setSyncStatus("err", "Save failed: " + err.message);
+        }
+      }
+
+      function isDone(goalId, dateKey) {
+        return Boolean(state.logs[dateKey]?.[goalId]?.done);
+      }
+
+      function getStreaks(goalId) {
+        const todayKey = toDateKey(new Date());
+        let cursor = parseDateKey(todayKey);
+        if (!isDone(goalId, todayKey)) cursor.setDate(cursor.getDate() - 1);
+
+        let current = 0;
+        while (isDone(goalId, toDateKey(cursor))) {
+          current++;
+          cursor.setDate(cursor.getDate() - 1);
+        }
+
+        const dates = Object.keys(state.logs).filter((k) => isDone(goalId, k)).sort();
+        let best = 0;
+        let run = 0;
+        let prev = null;
+
+        for (const k of dates) {
+          const d = parseDateKey(k);
+          if (prev && (d - prev) === 86400000) run++;
+          else run = 1;
+          if (run > best) best = run;
+          prev = d;
+        }
+
+        return { current, best: Math.max(best, current) };
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.getElementById("tabToday").classList.toggle("active", tab === "today");
+        document.getElementById("tabHistory").classList.toggle("active", tab === "history");
+        document.getElementById("todayView").style.display = tab === "today" ? "" : "none";
+        document.getElementById("historyView").style.display = tab === "history" ? "" : "none";
+        render();
+      }
+
+      function render() {
+        const activeGoals = state.goals.filter((g) => !g.archived);
+        const archivedGoals = state.goals.filter((g) => g.archived);
+        const dayLog = state.logs[selectedDate] || {};
+        const doneCount = activeGoals.filter((g) => dayLog[g.id]?.done).length;
+        document.getElementById("summaryText").textContent = `${doneCount} / ${activeGoals.length} completed`;
+
+        if (activeTab === "today") {
+          renderToday(activeGoals, archivedGoals, dayLog);
+        } else {
+          renderHistory();
+        }
+      }
+
+      function renderToday(activeGoals, archivedGoals, dayLog) {
+        const d = parseDateKey(selectedDate);
+        const isToday = selectedDate === toDateKey(new Date());
+        document.getElementById("dateLabel").textContent = isToday
+          ? `Today · ${d.toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
+          : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+
+        const list = document.getElementById("goalsList");
+        list.innerHTML = "";
+
+        activeGoals.forEach((goal) => {
+          const entry = dayLog[goal.id];
+          const done = Boolean(entry?.done);
+          const streaks = getStreaks(goal.id);
+
+          const card = document.createElement("div");
+          card.className = `goal-card ${done ? "done" : ""}`;
+
+          const check = document.createElement("button");
+          check.type = "button";
+          check.className = "check-btn";
+          check.innerHTML = done ? "&#10003;" : "";
+          check.addEventListener("click", () => toggleGoal(goal));
+
+          const body = document.createElement("div");
+          body.className = "goal-body";
+
+          const title = document.createElement("div");
+          title.className = "goal-title";
+          title.textContent = goal.title;
+          title.addEventListener("click", () => toggleGoal(goal));
+
+          const meta = document.createElement("div");
+          meta.className = "goal-meta";
+          meta.innerHTML = `<span class="streak">🔥 ${streaks.current}d streak</span><span>Best: ${streaks.best}d</span>`;
+          if (goal.askNote) meta.innerHTML += `<span>· Note prompt</span>`;
+
+          body.appendChild(title);
+          body.appendChild(meta);
+
+          if (entry?.note) {
+            const noteEl = document.createElement("div");
+            noteEl.className = "goal-note";
+            noteEl.textContent = entry.note;
+            body.appendChild(noteEl);
+          }
+
+          const actions = document.createElement("div");
+          if (done && goal.askNote) {
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "btn-ghost";
+            editBtn.textContent = "Edit note";
+            editBtn.addEventListener("click", () => openNoteModal(goal, entry?.note || ""));
+            actions.appendChild(editBtn);
+          }
+          const archBtn = document.createElement("button");
+          archBtn.type = "button";
+          archBtn.className = "btn-danger";
+          archBtn.textContent = "Archive";
+          archBtn.addEventListener("click", () => setArchived(goal.id, true));
+          actions.appendChild(archBtn);
+
+          card.appendChild(check);
+          card.appendChild(body);
+          card.appendChild(actions);
+          list.appendChild(card);
+        });
+
+        const archPanel = document.getElementById("archivedPanel");
+        const archList = document.getElementById("archivedList");
+        archPanel.style.display = archivedGoals.length ? "" : "none";
+        archList.innerHTML = "";
+        archivedGoals.forEach((goal) => {
+          const row = document.createElement("div");
+          row.className = "row";
+          row.style.alignItems = "center";
+          row.innerHTML = `<span style="flex:1;color:var(--muted);">${escapeHtml(goal.title)}</span>`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-secondary";
+          btn.textContent = "Restore";
+          btn.addEventListener("click", () => setArchived(goal.id, false));
+          row.appendChild(btn);
+          archList.appendChild(row);
+        });
+      }
+
+      function renderHistory() {
+        const container = document.getElementById("historyView");
+        const titleMap = Object.fromEntries(state.goals.map((g) => [g.id, g.title]));
+        const dates = Object.keys(state.logs).sort().reverse();
+
+        if (!dates.length) {
+          container.innerHTML = `<div class="panel"><p style="color:var(--muted);margin:0;">No logged days yet.</p></div>`;
+          return;
+        }
+
+        container.innerHTML = dates.map((dateKey) => {
+          const entries = Object.entries(state.logs[dateKey]).filter(([, v]) => v?.done);
+          if (!entries.length) return "";
+          const rows = entries.map(([id, v]) => {
+            const label = escapeHtml(titleMap[id] || id);
+            const note = v.note ? ` — <em>${escapeHtml(v.note)}</em>` : "";
+            return `<div class="history-entry">✓ <strong>${label}</strong>${note}</div>`;
+          }).join("");
+          return `<div class="history-item"><div class="history-date">${dateKey}</div>${rows}</div>`;
+        }).join("");
+      }
+
+      function toggleGoal(goal) {
+        if (!state.logs[selectedDate]) state.logs[selectedDate] = {};
+        const current = state.logs[selectedDate][goal.id];
+        if (current?.done) {
+          delete state.logs[selectedDate][goal.id];
+          persistLocalAndQueueSync();
+          render();
+          return;
+        }
+        if (goal.askNote) {
+          openNoteModal(goal, "");
+        } else {
+          state.logs[selectedDate][goal.id] = { done: true, note: "" };
+          persistLocalAndQueueSync();
+          render();
+        }
+      }
+
+      function openNoteModal(goal, existingNote) {
+        pendingGoalId = goal.id;
+        document.getElementById("noteModalTitle").textContent = goal.title;
+        document.getElementById("noteInput").value = existingNote;
+        document.getElementById("noteModal").classList.add("open");
+        document.getElementById("noteInput").focus();
+      }
+
+      function closeNoteModal() {
+        pendingGoalId = null;
+        document.getElementById("noteModal").classList.remove("open");
+      }
+
+      function saveNote() {
+        if (!pendingGoalId) return;
+        const note = document.getElementById("noteInput").value.trim();
+        if (!state.logs[selectedDate]) state.logs[selectedDate] = {};
+        state.logs[selectedDate][pendingGoalId] = { done: true, note };
+        closeNoteModal();
+        persistLocalAndQueueSync();
+        render();
+      }
+
+      function addGoal() {
+        const input = document.getElementById("newGoalInput");
+        const title = input.value.trim();
+        if (!title) return;
+        state.goals.push({
+          id: "g_" + Date.now(),
+          title,
+          askNote: document.getElementById("newGoalPrompt").checked,
+          archived: false
+        });
+        input.value = "";
+        document.getElementById("newGoalPrompt").checked = false;
+        persistLocalAndQueueSync();
+        render();
+      }
+
+      function setArchived(goalId, archived) {
+        const g = state.goals.find((x) => x.id === goalId);
+        if (!g) return;
+        g.archived = archived;
+        persistLocalAndQueueSync();
+        render();
+      }
+
+      function shiftDate(days) {
+        const d = parseDateKey(selectedDate);
+        d.setDate(d.getDate() + days);
+        selectedDate = toDateKey(d);
+        render();
+      }
+
+      function openSettings() {
+        document.getElementById("workerUrlInput").value = config.url || "";
+        document.getElementById("passcodeInput").value = config.passcode || "";
+        document.getElementById("settingsModal").classList.add("open");
+      }
+
+      function closeSettings() {
+        document.getElementById("settingsModal").classList.remove("open");
+      }
+
+      function saveSettings() {
+        config = {
+          url: document.getElementById("workerUrlInput").value.trim(),
+          passcode: document.getElementById("passcodeInput").value
+        };
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+        closeSettings();
+        pullFromWorker();
+      }
+
+      document.getElementById("settingsOpenBtn").addEventListener("click", openSettings);
+      document.getElementById("syncNowBtn").addEventListener("click", pullFromWorker);
+      document.getElementById("tabToday").addEventListener("click", () => switchTab("today"));
+      document.getElementById("tabHistory").addEventListener("click", () => switchTab("history"));
+      document.getElementById("prevDayBtn").addEventListener("click", () => shiftDate(-1));
+      document.getElementById("nextDayBtn").addEventListener("click", () => shiftDate(1));
+      document.getElementById("addGoalBtn").addEventListener("click", addGoal);
+      document.getElementById("cancelNoteBtn").addEventListener("click", closeNoteModal);
+      document.getElementById("saveNoteBtn").addEventListener("click", saveNote);
+      document.getElementById("closeSettingsBtn").addEventListener("click", closeSettings);
+      document.getElementById("saveSettingsBtn").addEventListener("click", saveSettings);
+
+      render();
+      if (config.url && config.passcode) pullFromWorker();
+    })();
+  </script>
+</body>
+</html>
