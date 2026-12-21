@@ -4,7 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Daily Goals" />
   <title>Daily Goals</title>
+
+  <link rel="icon" type="image/jpeg" href="./images/dailyGoalsIcon.jpeg" />
+  <link rel="apple-touch-icon" href="./images/dailyGoalsIcon.jpeg" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Daily%20Goals%22%2C%22short_name%22%3A%22Daily%20Goals%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22.%2Fimages%2FdailyGoalsIcon.jpeg%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fjpeg%22%7D%5D%7D" />
+
   <style>
     :root {
       --bg: #0f172a;
@@ -18,7 +26,7 @@
       --fire: #f59e0b;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
@@ -37,6 +45,23 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .app-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     h1 { font-size: 1.4rem; margin: 0; letter-spacing: -0.02em; }
@@ -227,9 +252,12 @@
 <body>
   <div class="app">
     <header>
-      <div>
-        <h1>Daily Goals</h1>
-        <div class="subtitle" id="summaryText">0 / 0 completed</div>
+      <div class="brand">
+        <img src="./images/dailyGoalsIcon.jpeg" alt="Daily Goals icon" class="app-icon" />
+        <div>
+          <h1>Daily Goals</h1>
+          <div class="subtitle" id="summaryText">0 / 0 completed</div>
+        </div>
       </div>
       <button type="button" class="btn-secondary" id="settingsOpenBtn">Sync Setup</button>
     </header>
